@@ -1,69 +1,62 @@
-from flask import Blueprint, request, jsonify
-from app.services import context
-from app.services import enhanced_context
-from app.services import sentiment
-from app.services import caption
-from dotenv import load_dotenv
-import os
+import logging
 
-# Load environment variables
-load_dotenv()
+from flask import Blueprint, jsonify, request
 
-bp = Blueprint('api', __name__, url_prefix='/api')
+from app.core.config import Config
+from app.services import caption, context, enhanced_context, sentiment
 
-sentiment_service = sentiment.Sentiment()
+log = logging.getLogger(__name__)
 
-# Retrieve API key from environment variables
-api_key = os.getenv("API_KEY")
-caption_generator = caption.Caption(api_key)
-context_generator = context.Context(api_key)
-enhanced_context_generator = enhanced_context.Enhanced_context(api_key)
+bp = Blueprint("api", __name__, url_prefix="/api")
+
+# The four stages of the paper pipeline. Created lazily so the app can start
+# (and be tested) without network access or API keys.
+_services: dict = {}
 
 
-@bp.route('/test', methods=['GET'])
-def test():
-    return jsonify({"message": "API is working"})
+def services() -> dict:
+    if not _services:
+        _services["caption"] = caption.Caption(Config.HF_TOKEN)
+        _services["context"] = context.Context(Config.HF_TOKEN)
+        _services["enhanced"] = enhanced_context.Enhanced_context(Config.HF_TOKEN)
+        _services["sentiment"] = sentiment.Sentiment()
+    return _services
 
-@bp.route('/generate-context', methods=['POST'])
-def generate_context():
-    try:
-        data = request.get_json()
-        caption_text = data.get('caption')
-        if not caption_text:
-            return jsonify({"error": "Caption is required"}), 400
-        
-        context_result = context_generator.generate_context(caption_text)
-        enhanced_context = enhanced_context_generator.enhance_context(context_result)
-        
-        return jsonify({
-            "original_context": context_result,
-            "enhanced_context": enhanced_context
-        })
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
 
-@bp.route('/process-image', methods=['POST'])
+@bp.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok"})
+
+
+@bp.route("/process-image", methods=["POST"])
 def process_image():
-    if 'image' not in request.files:
-        return jsonify({"error": "No image provided"}), 400
+    file = request.files.get("image")
+    if file is None or not file.filename:
+        return jsonify({"error": "No image provided."}), 400
+    if file.mimetype not in Config.ALLOWED_IMAGE_TYPES:
+        return jsonify({"error": "Please upload a JPEG, PNG or WebP image."}), 400
 
-    file = request.files['image']
     image_bytes = file.read()
+    if not image_bytes:
+        return jsonify({"error": "The image file is empty."}), 400
 
     try:
-        caption_text = caption_generator.generate_caption(image_bytes)
-        context_result = context_generator.generate_context(image_bytes)
-        enhanced_context = enhanced_context_generator.generate_enhanced_context(context_result)
-        sentiment_result = sentiment_service.analyze_sentiment(enhanced_context)
+        s = services()
+        caption_text = s["caption"].generate_caption(image_bytes)
+        context_result = s["context"].generate_context(image_bytes)
+        enhanced = s["enhanced"].generate_enhanced_context(context_result)
+        sentiment_result = s["sentiment"].analyze_sentiment(enhanced)
+    except ValueError:
+        return jsonify({"error": "That file could not be read as an image."}), 400
+    except Exception:  # noqa: BLE001 - details go to the server log, not the client
+        log.exception("Image processing failed")
+        return jsonify({"error": "The description service is unavailable. Please try again."}), 502
 
-        response_data = {
+    return jsonify(
+        {
             "caption": caption_text,
             "original_context": context_result,
-            "enhanced_context": enhanced_context,
-            "sentiment_analysis": sentiment_result
+            "enhanced_context": enhanced,
+            "sentiment_analysis": sentiment_result,
         }
-
-        return jsonify(response_data), 200
-    except Exception as e:
-        print(f"Error processing image: {e}")
-        return jsonify({"error": str(e)}), 500
+    )

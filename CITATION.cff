@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: AltTextPro
+type: software
+license: MIT
+repository-code: "https://github.com/Aayush1259/AltTextPro"
+authors:
+  - family-names: Patel
+    given-names: V.
+  - family-names: Modi
+    given-names: Aayush
+  - family-names: Mistry
+    given-names: H.
+  - family-names: Mishra
+    given-names: A.
+  - family-names: Upadhyay
+    given-names: R.
+  - family-names: Shah
+    given-names: A.
+preferred-citation:
+  type: article
+  title: "From Alt-text to Real Context: Revolutionizing image captioning using the potential of LLM"
+  authors:
+    - family-names: Patel
+      given-names: V.
+    - family-names: Modi
+      given-names: Aayush
+    - family-names: Mistry
+      given-names: H.
+    - family-names: Mishra
+      given-names: A.
+    - family-names: Upadhyay
+      given-names: R.
+    - family-names: Shah
+      given-names: A.
+  journal: "International Journal of Scientific Research in Computer Science, Engineering and Information Technology"
+  volume: 11
+  issue: 1
+  start: 379
+  end: 387
+  year: 2025
+  month: 1
+  doi: "10.32628/CSEIT25111238"

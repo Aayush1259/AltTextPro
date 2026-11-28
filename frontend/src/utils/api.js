@@ -1,6 +1,9 @@
+// Backend address comes from the environment (see frontend/.env.example).
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+
 export const processImage = async (formData) => {
     try {
-        const response = await fetch(`http://localhost:8000/api/process-image`, {
+        const response = await fetch(`${API_URL}/api/process-image`, {
             method: 'POST',
             body: formData,
             mode: 'cors', // Ensure CORS settings match

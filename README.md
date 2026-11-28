@@ -1,146 +1,89 @@
 # AltTextPro
 
-An AI-powered image analysis tool that generates detailed alt text, contextual information, and sentiment analysis for images using multiple AI models.
+Context-aware image descriptions for people who use screen readers. AltTextPro turns
+one image into a short caption, a scene context, a richer description and a mood
+reading, using Llama 3.2 11B Vision-Instruct.
 
-## Features
+This is the code behind a peer-reviewed paper. It is being rebuilt into a live,
+accessible web tool (see [the plan](docs/PLAN.md)). A live demo link will appear here
+when v1.0 ships.
 
-- 🖼️ Image Upload & Processing with drag-and-drop support
-- 🤖 AI-Powered Caption Generation
-- 📝 Enhanced Context Generation
-- 🎭 Sentiment Analysis with emotional elements
-- 🔄 Multiple AI Model Support (OpenAI, Gemini, Meta Llama 3,2-11B Vision Instruct)
-- 🎨 Modern, Responsive UI with styled-components
+## The paper
 
-## Project Structure
+V. Patel, A. Modi, H. Mistry, A. Mishra, R. Upadhyay, A. Shah. *From Alt-text to Real
+Context: Revolutionizing image captioning using the potential of LLM.* IJSRCSEIT
+11(1):379–387, January 2025. [doi:10.32628/CSEIT25111238](https://doi.org/10.32628/CSEIT25111238)
 
-## Deployment on Vercel
+The code exactly as published with the paper is kept as the
+[`v0-paper`](https://github.com/Aayush1259/AltTextPro/releases/tag/v0-paper) release,
+including the original image set. Later versions change the code and are not a
+reproduction of the paper's results. GitHub's "Cite this repository" uses
+[`CITATION.cff`](CITATION.cff).
 
-### Frontend Deployment
+## How it works
 
-1. **Prepare Frontend**
+```mermaid
+flowchart LR
+  I[Image upload] --> C[Caption, 15-25 words]
+  I --> X[Scene context, 150-175 words]
+  X --> E[Richer description, 175-200 words]
+  E --> S[Mood: emotion, score -1 to 1, elements]
+```
 
-   ```bash
-   cd frontend
-   npm run build  # Test build locally first
-   ```
+- **Caption** and **scene context**: Llama 3.2 11B Vision-Instruct through the Hugging
+  Face Inference API, on images resized to at most 1024 px (512 px for context).
+  People are described generically ("a man", "a dog"), never identified.
+- **Richer description**: a text pass over the scene context.
+- **Mood**: GPT-3.5-turbo returns the dominant emotion, a score from −1 to 1 and the
+  emotional elements, as JSON.
+- A Flask API (`backend/`) runs the steps; a Next.js page (`frontend/`) uploads the
+  image and shows the results.
 
-2. **Install Vercel CLI**
+## Run it locally
 
-   ```bash
-   npm install -g vercel
-   ```
+You need Python 3.11+, Node.js 20+, a [Hugging Face token](https://huggingface.co/settings/tokens)
+and an OpenAI API key. Model calls are billed by the providers.
 
-3. **Deploy to Vercel**
+```bash
+cd backend
+python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                            # then add your keys
+python run.py                                   # http://127.0.0.1:8000
+```
 
-   ```bash
-   vercel login
-   vercel
-   ```
+```bash
+cd frontend
+npm ci
+cp .env.example .env.local
+npm run dev                                     # http://localhost:3000
+```
 
-   Or deploy through Vercel Dashboard:
-   - Push your code to GitHub
-   - Import your repository in Vercel Dashboard
-   - Configure build settings:
+The API refuses uploads over 5 MB and anything that is not JPEG, PNG or WebP. Debug
+mode is off unless you set `FLASK_DEBUG=true`, which is for your own machine only.
 
-     ```
-     Build Command: npm run build
-     Output Directory: .next
-     Install Command: npm install
-     ```
+## Tests
 
-   - Add environment variables:
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest
+```
 
-     ```
-     NEXT_PUBLIC_API_URL=https://your-backend-url.vercel.app
-     ```
+The tests replace the model calls with fakes, so they need no keys or network.
 
-### Backend Deployment
+## Status and limits
 
-1. **Prepare Backend**
-   - Create `vercel.json` in backend directory:
+- Four model calls run one after another, so a result takes several seconds.
+- Descriptions are 150 to 200 words, longer than alt text should be. v1.0 adds a short
+  alt text draft (aim: 125 characters or fewer) with the long description optional.
+- The paper's contextual metadata (location, page context) is not yet passed to the
+  model. v1.0 adds it.
+- Output is AI-generated and can be wrong. Check it before publishing.
 
-   ```json:backend/vercel.json
-   {
-     "version": 2,
-     "builds": [
-       {
-         "src": "run.py",
-         "use": "@vercel/python"
-       }
-     ],
-     "routes": [
-       {
-         "src": "/(.*)",
-         "dest": "run.py"
-       }
-     ]
-   }
-   ```
+What is planned and why: [PRD](docs/PRD.md) · [technical design](docs/TRD.md) ·
+[plan](docs/PLAN.md) · [engineering standards](docs/STANDARDS.md).
 
-   - Create `requirements.txt`:
+## Licence
 
-   ```bash
-   cd backend
-   pipenv lock -r > requirements.txt
-   ```
-
-2. **Deploy Backend**
-   ```bash
-   vercel
-   ```
-
-   Or through Vercel Dashboard:
-   - Import your backend repository
-   - Configure build settings:
-     ```
-     Build Command: pip install -r requirements.txt
-     Output Directory: .
-     Install Command: python run.py
-     ```
-   - Add environment variables:
-     ```
-     HUGGINGFACE_API_KEY=your_key
-     OPENAI_API_KEY=your_key
-     GEMINI_API_KEY=your_key
-     ```
-
-### Post-Deployment
-
-1. **Update Frontend API URL**
-   - Get your backend deployment URL from Vercel
-   - Update frontend environment variable:
-   ```
-   NEXT_PUBLIC_API_URL=https://your-backend-url.vercel.app
-   ```
-
-2. **Configure CORS**
-   - Update backend CORS settings in `app/__init__.py`:
-   ```python
-   CORS(app, resources={
-       r"/api/*": {
-           "origins": ["https://your-frontend-url.vercel.app"],
-           "methods": ["GET", "POST", "OPTIONS"]
-       }
-   })
-   ```
-
-3. **Verify Deployment**
-   - Test frontend: `https://your-frontend-url.vercel.app`
-   - Test backend: `https://your-backend-url.vercel.app/api/test`
-
-### Troubleshooting Deployment
-
-1. **Backend Issues**
-   - Check Vercel logs for Python errors
-   - Verify environment variables are set
-   - Test API endpoints using Postman
-
-2. **Frontend Issues**
-   - Check build logs in Vercel dashboard
-   - Verify API URL is correct
-   - Check browser console for CORS errors
-
-3. **Common Solutions**
-   - Redeploy after environment variable changes
-   - Clear Vercel cache if needed
-   - Check function execution timeout limits
+MIT, © 2025 the authors listed above. See [LICENSE](LICENSE).

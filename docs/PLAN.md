@@ -8,18 +8,18 @@ or deployed without the owner's go-ahead.
 
 | P | What | Why | Check |
 | --- | --- | --- | --- |
-| P0 | Tag the current `main` as `v0-paper` and publish a GitHub release | The paper cites this code; it must stay available exactly as it was | Release page exists; tag points to the January 2025 commit |
+| Done | Tagged the paper-era `main` (5f0c671, 2025-01-06) as `v0-paper`; publish the GitHub release from the tag | The paper cites this code; it must stay available exactly as it was | Release page exists; tag points to the January 2025 commit |
 | Done | Co-authors agreed to the public relaunch (owner confirmed 2026-11-28); licence: MIT | It is shared work; consent and credit come first | Owner keeps the replies |
-| P0 | Add `CITATION.cff` and a paper section in the README | Correct citation and credit | GitHub shows "Cite this repository" |
+| Done | Add `CITATION.cff` and a paper section in the README | Correct citation and credit | GitHub shows "Cite this repository" |
 
 ## Phase 1: clean up and make it safe
 
 | P | What | Why | Check |
 | --- | --- | --- | --- |
-| P0 | Remove `backend/app.zip`, the two `.docx`, `.vercel/`, `endpoints.py`, `public/index.html`, the duplicate `next.config.js`, `yarn.lock`, and the `Images/` set (kept in `v0-paper`) | Dead files, unclear image rights, 13 MB of weight | `git ls-files` shows none of them; the repo is under 2 MB |
-| P0 | Delete the stale tests that import classes that don't exist | They cannot run and give false confidence | Replaced by real tests in Phase 2 |
-| P0 | Debug off, CORS limited, upload limits, no raw exception text (in the old app until it is replaced) | Remote code execution and leak risks | Manual run; grep shows no `debug=True` |
-| P0 | `.gitignore` for env files, caches, build output; `.env.example` | Stop secrets and junk entering git | gitleaks clean on full history |
+| Done | Removed `backend/app.zip`, the two `.docx`, `.vercel/`, `.vscode/`, `endpoints.py`, unused `validators.py`/`helpers.py`/`exceptions.py`, the broken `pages/api/process-image.js`, `public/index.html`, the unused `next.config.ts`, `yarn.lock`, the Pipfile (now `requirements.txt`) and the `Images/` set (kept in `v0-paper`) | Dead files, unclear image rights, 13 MB of weight | `git ls-files` shows none of them; the repo is under 2 MB |
+| Done | Replaced the stale tests with 8 API tests that use fake model calls | They cannot run and give false confidence | Replaced by real tests in Phase 2 |
+| Done | Debug off by default, host 127.0.0.1, CORS from `ALLOWED_ORIGINS`, 5 MB and type limits, no raw exception text, `/api/health`; broken `/generate-context` removed; Next.js 15.5.29 (critical advisory fixed; 2 high in build tooling remain until the Next 16 rebuild) | Remote code execution and leak risks | Manual run; grep shows no `debug=True` |
+| Done | `.gitignore` for env files, caches, build output; `.env.example` for API and web | Stop secrets and junk entering git | gitleaks clean on full history |
 
 ## Phase 2: rebuild the API (FastAPI)
 
