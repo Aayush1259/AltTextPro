@@ -9,7 +9,7 @@ or deployed without the owner's go-ahead.
 | P | What | Why | Check |
 | --- | --- | --- | --- |
 | P0 | Tag the current `main` as `v0-paper` and publish a GitHub release | The paper cites this code; it must stay available exactly as it was | Release page exists; tag points to the January 2025 commit |
-| P0 | Ask the five co-authors to agree to a public relaunch and a licence (suggest MIT for code) | It is shared work; consent and credit come first | Written replies saved by the owner |
+| Done | Co-authors agreed to the public relaunch (owner confirmed 2026-11-28); licence: MIT | It is shared work; consent and credit come first | Owner keeps the replies |
 | P0 | Add `CITATION.cff` and a paper section in the README | Correct citation and credit | GitHub shows "Cite this repository" |
 
 ## Phase 1: clean up and make it safe

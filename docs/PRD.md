@@ -106,8 +106,7 @@ All are measured by scripts in the repo. Nothing is claimed before it is measure
 
 ## Dependencies and open questions
 
-- Co-author agreement to relaunch the code as a public product, and a licence choice
-  (the repo has no licence today). Blocking for public launch.
+- Co-author agreement: confirmed by the owner on 2026-11-28. Licence: MIT.
 - Model access: confirm that Llama 3.2 11B Vision-Instruct is still served on Hugging
   Face Inference Providers and what it costs. Choose a fallback model if it is not.
 - Budget: a monthly spend cap set by the owner in the provider console.
