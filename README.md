@@ -34,15 +34,15 @@ flowchart LR
   Face Inference API, on images resized to at most 1024 px (512 px for context).
   People are described generically ("a man", "a dog"), never identified.
 - **Richer description**: a text pass over the scene context.
-- **Mood**: GPT-3.5-turbo returns the dominant emotion, a score from −1 to 1 and the
-  emotional elements, as JSON.
+- **Mood**: the same model returns the dominant emotion, a score from −1 to 1 and the
+  emotional elements, as JSON. (The paper version used GPT-3.5-turbo for this step.)
 - A Flask API (`backend/`) runs the steps; a Next.js page (`frontend/`) uploads the
   image and shows the results.
 
 ## Run it locally
 
-You need Python 3.11+, Node.js 20+, a [Hugging Face token](https://huggingface.co/settings/tokens)
-and an OpenAI API key. Model calls are billed by the providers.
+You need Python 3.11+, Node.js 20+ and a [Hugging Face token](https://huggingface.co/settings/tokens).
+Model calls are billed by Hugging Face.
 
 ```bash
 cd backend
@@ -59,8 +59,17 @@ cp .env.example .env.local
 npm run dev                                     # http://localhost:3000
 ```
 
-The API refuses uploads over 5 MB and anything that is not JPEG, PNG or WebP. Debug
-mode is off unless you set `FLASK_DEBUG=true`, which is for your own machine only.
+## Security
+
+- Uploads: at most 5 MB; the API reads the file itself and accepts only real JPEG, PNG or
+  WebP images up to 25 megapixels, whatever the browser claims.
+- Rate limits: 10 images per client per hour and 200 per day in total (`RATE_LIMIT_PER_HOUR`,
+  `DAILY_REQUEST_CAP`), so a stranger cannot run up the model bill.
+- CORS allows only `ALLOWED_ORIGINS`; the API sends security headers on every response.
+- Behind an https proxy, set `TRUST_PROXY=true` and `FORCE_HTTPS=true`: http is redirected to
+  https and HSTS is sent. The web app sends HSTS and a Content Security Policy.
+- Debug mode is off unless you set `FLASK_DEBUG=true`, which is for your own machine only.
+- Errors never include internal details; images are processed in memory and not stored.
 
 ## Tests
 

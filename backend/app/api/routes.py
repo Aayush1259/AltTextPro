@@ -3,6 +3,7 @@ import logging
 from flask import Blueprint, jsonify, request
 
 from app.core.config import Config
+from app.core.security import check_image, client_id, limiter
 from app.services import caption, context, enhanced_context, sentiment
 
 log = logging.getLogger(__name__)
@@ -19,7 +20,7 @@ def services() -> dict:
         _services["caption"] = caption.Caption(Config.HF_TOKEN)
         _services["context"] = context.Context(Config.HF_TOKEN)
         _services["enhanced"] = enhanced_context.Enhanced_context(Config.HF_TOKEN)
-        _services["sentiment"] = sentiment.Sentiment()
+        _services["sentiment"] = sentiment.Sentiment(Config.HF_TOKEN)
     return _services
 
 
@@ -39,6 +40,16 @@ def process_image():
     image_bytes = file.read()
     if not image_bytes:
         return jsonify({"error": "The image file is empty."}), 400
+    # Never trust the browser's file type: read the bytes themselves.
+    problem = check_image(image_bytes)
+    if problem:
+        return jsonify({"error": problem}), 400
+
+    limited = limiter.check(client_id())
+    if limited == "daily_limit":
+        return jsonify({"error": "Today's free descriptions are used up. Please try again tomorrow."}), 429
+    if limited == "rate_limited":
+        return jsonify({"error": "Too many images this hour. Please wait a little and try again."}), 429
 
     try:
         s = services()

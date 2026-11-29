@@ -17,7 +17,6 @@ export const processImage = async (formData) => {
             throw new Error(errorData.error || 'Failed to process image');
         }
         const responseData = await response.json();
-        console.log('Parsed Response Data:', responseData);
         return responseData;
     } catch (error) {
         console.error('API Error:', error);

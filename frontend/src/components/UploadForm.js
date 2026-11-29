@@ -132,12 +132,23 @@ const UploadForm = ({ onUpload }) => {
     const fileInputRef = useRef(null);
     const [isDragging, setIsDragging] = useState(false);
 
+    // Same limits as the API (it checks again, since the browser can be bypassed).
+    const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    const MAX_BYTES = 5 * 1024 * 1024;
+
     const handleFileSelection = (file) => {
-        if (file && file.type.startsWith('image/')) {
-            setSelectedFile(file);
-            const fileUrl = URL.createObjectURL(file);
-            setPreviewUrl(fileUrl);
+        if (!file) return;
+        if (!ACCEPTED_TYPES.includes(file.type)) {
+            alert('Please choose a JPEG, PNG or WebP image.');
+            return;
         }
+        if (file.size > MAX_BYTES) {
+            alert('That image is larger than 5 MB.');
+            return;
+        }
+        setSelectedFile(file);
+        const fileUrl = URL.createObjectURL(file);
+        setPreviewUrl(fileUrl);
     };
 
     const handleFileSelect = (event) => {
@@ -151,7 +162,6 @@ const UploadForm = ({ onUpload }) => {
             formData.append('image', selectedFile);
             
             try {
-                console.log('Attempting upload to:', process.env.NEXT_PUBLIC_API_URL); // Debug log
                 await onUpload(formData);
             } catch (error) {
                 console.error('Upload failed:', error);
@@ -225,7 +235,7 @@ const UploadForm = ({ onUpload }) => {
                     type="file"
                     ref={fileInputRef}
                     onChange={handleFileSelect}
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                 />
                 {!previewUrl ? (
                     <>
@@ -234,7 +244,7 @@ const UploadForm = ({ onUpload }) => {
                             <MainText>
                                 {isDragging ? 'Drop your image here' : 'Choose a file or drag it here'}
                             </MainText>
-                            <SubText>Supports: JPG, PNG, GIF (max 10MB)</SubText>
+                            <SubText>Supports: JPG, PNG, WebP (max 5 MB)</SubText>
                         </UploadText>
                     </>
                 ) : (
