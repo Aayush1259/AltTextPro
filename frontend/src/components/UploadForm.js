@@ -126,11 +126,70 @@ const PreviewImage = styled.img`
     margin: auto;
 `;
 
+const ContextFields = styled.fieldset`
+    width: 100%;
+    border: 1px solid #cfe8e4;
+    border-radius: 12px;
+    padding: 1rem 1.25rem 1.25rem;
+    background: #ffffff;
+    display: grid;
+    gap: 0.9rem;
+
+    legend {
+        padding: 0 0.4rem;
+        font-weight: 600;
+        color: #00695c;
+    }
+
+    p.hint {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #555;
+    }
+
+    label {
+        display: grid;
+        gap: 0.3rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: #263238;
+    }
+
+    input[type='text'] {
+        font: inherit;
+        padding: 0.6rem 0.75rem;
+        border: 1px solid #b0bec5;
+        border-radius: 8px;
+    }
+
+    input[type='text']:focus-visible,
+    input[type='checkbox']:focus-visible {
+        outline: 2px solid #00796b;
+        outline-offset: 2px;
+    }
+
+    label.check {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+    }
+`;
+
+// Same limits as the API (backend/app/core/prompting.py).
+const FIELDS = [
+    { name: 'location', label: 'Location', placeholder: 'e.g. Tokyo, Japan', max: 100 },
+    { name: 'objects', label: 'Objects in the photo', placeholder: 'e.g. vendor stalls, people, cars', max: 200 },
+    { name: 'hints', label: 'Anything else to know', placeholder: 'e.g. a product photo for an online shop', max: 300 },
+];
+
 const UploadForm = ({ onUpload }) => {
     const [selectedFile, setSelectedFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState(null);
     const fileInputRef = useRef(null);
     const [isDragging, setIsDragging] = useState(false);
+    const [meta, setMeta] = useState({ location: '', objects: '', hints: '' });
+    const [wantStory, setWantStory] = useState(false);
 
     // Same limits as the API (it checks again, since the browser can be bypassed).
     const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -160,7 +219,12 @@ const UploadForm = ({ onUpload }) => {
         if (selectedFile) {
             const formData = new FormData();
             formData.append('image', selectedFile);
-            
+            // Optional contextual metadata: the paper's structured multimodal prompting.
+            Object.entries(meta).forEach(([key, value]) => {
+                if (value.trim()) formData.append(key, value.trim());
+            });
+            if (wantStory) formData.append('story', '1');
+
             try {
                 await onUpload(formData);
             } catch (error) {
@@ -201,22 +265,12 @@ const UploadForm = ({ onUpload }) => {
         handleFileSelection(file);
     };
 
-    // Cleanup preview URL when component unmounts or when new file is selected
-    const cleanupPreview = () => {
-        if (previewUrl) {
-            URL.revokeObjectURL(previewUrl);
-        }
-    };
-
-    // Cleanup on component unmount
+    // Release each preview URL when it is replaced or the form unmounts.
     useEffect(() => {
-        return () => cleanupPreview();
-    }, []);
-
-    // Cleanup previous preview when new file is selected
-    useEffect(() => {
-        return () => cleanupPreview();
-    }, [selectedFile]);
+        return () => {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+        };
+    }, [previewUrl]);
 
     return (
         <FormContainer>
@@ -260,6 +314,28 @@ const UploadForm = ({ onUpload }) => {
                     {selectedFile.name}
                 </SelectedFile>
             )}
+
+            <ContextFields>
+                <legend>Context (optional)</legend>
+                <p className="hint">What you know about the photo helps the model describe it accurately.</p>
+                {FIELDS.map((f) => (
+                    <label key={f.name}>
+                        {f.label}
+                        <input
+                            type="text"
+                            name={f.name}
+                            maxLength={f.max}
+                            placeholder={f.placeholder}
+                            value={meta[f.name]}
+                            onChange={(e) => setMeta((m) => ({ ...m, [f.name]: e.target.value }))}
+                        />
+                    </label>
+                ))}
+                <label className="check">
+                    <input type="checkbox" checked={wantStory} onChange={(e) => setWantStory(e.target.checked)} />
+                    Also write a short story from the scene
+                </label>
+            </ContextFields>
 
             <UploadButton
                 onClick={handleUploadClick}

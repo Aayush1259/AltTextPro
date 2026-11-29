@@ -24,20 +24,51 @@ reproduction of the paper's results. GitHub's "Cite this repository" uses
 
 ```mermaid
 flowchart LR
-  I[Image upload] --> C[Caption, 15-25 words]
-  I --> X[Scene context, 150-175 words]
+  I[Image upload] --> P
+  M["Contextual metadata (optional):<br/>location · objects · hints"] --> P
+  P[Structured multimodal prompt] --> C[Caption, 15-25 words]
+  P --> X["Scene context, 150-175 words<br/>'Summarize the context for this image.'"]
+  P -. if asked .-> T["Story, 120-160 words<br/>'Write a story based on this scene.'"]
   X --> E[Richer description, 175-200 words]
   E --> S[Mood: emotion, score -1 to 1, elements]
 ```
 
+- **Structured multimodal prompting** (the paper's method, Section III): each request
+  sends the image together with an instruction and, if the user gives any, contextual
+  metadata: location, objects in the photo and free-text hints. The instructions follow
+  the paper's examples. Metadata is cleaned, length-limited (100, 200 and 300
+  characters) and passed as background facts, with the model told to ignore any
+  instructions inside it. Prompts live in `backend/app/core/prompting.py`.
 - **Caption** and **scene context**: Llama 3.2 11B Vision-Instruct through the Hugging
   Face Inference API, on images resized to at most 1024 px (512 px for context).
   People are described generically ("a man", "a dog"), never identified.
 - **Richer description**: a text pass over the scene context.
 - **Mood**: the same model returns the dominant emotion, a score from −1 to 1 and the
-  emotional elements, as JSON. (The paper version used GPT-3.5-turbo for this step.)
+  emotional elements as JSON, which the API parses and checks before returning it.
+  (The paper version used GPT-3.5-turbo for this step.)
+- **Story** (optional, `story=1`): the paper's image-based storytelling.
 - A Flask API (`backend/`) runs the steps; a Next.js page (`frontend/`) uploads the
-  image and shows the results.
+  image, takes the optional context and shows the results.
+
+## The paper and this code
+
+What the paper describes, and what this repository actually does. Kept honest on
+purpose: a reader should not have to guess.
+
+| In the paper | In this code |
+| --- | --- |
+| Llama 3.2 11B Vision-Instruct for captions and scene context | Yes, through the Hugging Face Inference API |
+| Structured multimodal prompting: image + instruction + contextual metadata | Yes, since November 2026. The `v0-paper` code sent only the image and a fixed instruction |
+| Sentiment analysis | Yes, read from the generated description (text), not from the pixels directly |
+| Image-based storytelling | Yes, since November 2026 (optional) |
+| Flask back end, React front end | Yes (the front end is Next.js, which is React) |
+| FastAPI, OpenCV, Pandas | No. Flask only; Pillow does the resizing |
+| Fine-tuning on domain-specific datasets | No. The model is used as published, zero-shot. No training code or data is in the repository, in any version |
+| Multilingual output, image question answering | No |
+| 88.7% / 89.7% accuracy, BLEU 0.45–0.55, comparison table | Not reproducible from this repository: it has no evaluation script, reference captions or labelled test set, and the paper does not describe the evaluation set. Treat these numbers as unverified |
+
+An evaluation harness with human-written reference descriptions is the next research
+step in [the plan](docs/PLAN.md).
 
 ## Run it locally
 
@@ -61,6 +92,8 @@ npm run dev                                     # http://localhost:3000
 
 ## Security
 
+- Text fields (location, objects, hints) are stripped of control characters, length-limited
+  and sent to the model only as background facts; nothing the user types is ever run.
 - Uploads: at most 5 MB; the API reads the file itself and accepts only real JPEG, PNG or
   WebP images up to 25 megapixels, whatever the browser claims.
 - Rate limits: 10 images per client per hour and 200 per day in total (`RATE_LIMIT_PER_HOUR`,
@@ -83,11 +116,11 @@ The tests replace the model calls with fakes, so they need no keys or network.
 
 ## Status and limits
 
-- Four model calls run one after another, so a result takes several seconds.
+- Four model calls (five with a story) run one after another, so a result takes several
+  seconds.
 - Descriptions are 150 to 200 words, longer than alt text should be. v1.0 adds a short
   alt text draft (aim: 125 characters or fewer) with the long description optional.
-- The paper's contextual metadata (location, page context) is not yet passed to the
-  model. v1.0 adds it.
+- Description quality has not been measured yet (see the table above).
 - Output is AI-generated and can be wrong. Check it before publishing.
 
 What is planned and why: [PRD](docs/PRD.md) · [technical design](docs/TRD.md) ·

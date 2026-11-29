@@ -92,14 +92,32 @@ const getSentimentTextColor = (type, value) => {
     return '#424242';
 };
 
+// The API parses the model's reply into these fields (or sends null).
+const SENTIMENT_FIELDS = [
+    { key: 'dominant_emotion', label: 'Dominant emotion', type: 'emotion' },
+    { key: 'sentiment_score', label: 'Sentiment score (−1 to 1)', type: 'polarity' },
+    { key: 'emotional_elements', label: 'Emotional elements', type: 'emotional_elements' },
+];
+
 const formatSentimentValue = (type, value) => {
     if (type === 'emotional_elements' && Array.isArray(value)) {
         return value.join(', ');
     }
-    if (type === 'polarity' || type === 'subjectivity') {
-        return `${(value * 100).toFixed(1)}%`;
+    if (type === 'polarity' && typeof value === 'number') {
+        return value.toFixed(2);
     }
-    return value;
+    return String(value);
+};
+
+const describeMetadata = (meta) => {
+    if (!meta) return '';
+    return [
+        meta.location && `Location: ${meta.location}`,
+        meta.objects && `Objects: ${meta.objects}`,
+        meta.hints && `Hints: ${meta.hints}`,
+    ]
+        .filter(Boolean)
+        .join(' · ');
 };
 
 const ErrorMessage = styled.div`
@@ -133,9 +151,7 @@ const UploadPage = () => {
             setLoading(true);
             setError(null);
             
-            console.log('Starting upload process...'); // Debug log
             const data = await processImage(formData);
-            console.log('Upload successful, sentiment data:', data.sentiment_analysis); // Add this debug log
             setResult(data);
         } catch (err) {
             console.error('Upload error:', err);
@@ -153,7 +169,10 @@ const UploadPage = () => {
                 {loading && <Spinner />}
                 {result && (
                     <ResultContainer>
-                        <h2>Results:</h2>
+                        <h2>Results</h2>
+                        {describeMetadata(result.metadata) && (
+                            <p><strong>Context you gave:</strong> {describeMetadata(result.metadata)}</p>
+                        )}
                         <ResultItem>
                             <h3>Caption</h3>
                             <p>{result.caption}</p>
@@ -168,28 +187,26 @@ const UploadPage = () => {
                         <ResultItem>
                             <h3>Sentiment Analysis</h3>
                             <SentimentBox>
-                                {result.sentiment_analysis && typeof result.sentiment_analysis === 'string' && (
-                                    <>
-                                        {Object.entries(JSON.parse(result.sentiment_analysis)).map(([key, value]) => {
-                                            const label = key.charAt(0).toUpperCase() + 
-                                                        key.slice(1).replace(/_/g, ' ');
-                                            return (
-                                                <SentimentItem 
-                                                    key={key} 
-                                                    type={key.toLowerCase()} 
-                                                    value={value}
-                                                >
-                                                    <span className="label">{label}:</span>
-                                                    <span className="score">
-                                                        {formatSentimentValue(key.toLowerCase(), value)}
-                                                    </span>
-                                                </SentimentItem>
-                                            );
-                                        })}
-                                    </>
+                                {result.sentiment_analysis ? (
+                                    SENTIMENT_FIELDS.filter((f) => result.sentiment_analysis[f.key] !== undefined).map((f) => (
+                                        <SentimentItem key={f.key} type={f.type} value={result.sentiment_analysis[f.key]}>
+                                            <span className="label">{f.label}:</span>
+                                            <span className="score">
+                                                {formatSentimentValue(f.type, result.sentiment_analysis[f.key])}
+                                            </span>
+                                        </SentimentItem>
+                                    ))
+                                ) : (
+                                    <p>The model did not return a readable sentiment for this image.</p>
                                 )}
                             </SentimentBox>
                         </ResultItem>
+                        {result.story && (
+                            <ResultItem>
+                                <h3>Story</h3>
+                                <p>{result.story}</p>
+                            </ResultItem>
+                        )}
                     </ResultContainer>
                 )}
             </PageContainer>

@@ -3,14 +3,15 @@ import logging
 from flask import Blueprint, jsonify, request
 
 from app.core.config import Config
+from app.core.prompting import Metadata, MetadataError, parse_sentiment
 from app.core.security import check_image, client_id, limiter
-from app.services import caption, context, enhanced_context, sentiment
+from app.services import caption, context, enhanced_context, sentiment, story
 
 log = logging.getLogger(__name__)
 
 bp = Blueprint("api", __name__, url_prefix="/api")
 
-# The four stages of the paper pipeline. Created lazily so the app can start
+# The stages of the paper pipeline. Created lazily so the app can start
 # (and be tested) without network access or API keys.
 _services: dict = {}
 
@@ -21,7 +22,12 @@ def services() -> dict:
         _services["context"] = context.Context(Config.HF_TOKEN)
         _services["enhanced"] = enhanced_context.Enhanced_context(Config.HF_TOKEN)
         _services["sentiment"] = sentiment.Sentiment(Config.HF_TOKEN)
+        _services["story"] = story.Story(Config.HF_TOKEN)
     return _services
+
+
+def _wants(value: str | None) -> bool:
+    return (value or "").strip().lower() in {"1", "true", "on", "yes"}
 
 
 @bp.route("/health", methods=["GET"])
@@ -45,6 +51,13 @@ def process_image():
     if problem:
         return jsonify({"error": problem}), 400
 
+    # Optional contextual metadata (the paper's structured multimodal prompting).
+    try:
+        meta = Metadata.from_form(request.form)
+    except MetadataError as e:
+        return jsonify({"error": str(e)}), 400
+    want_story = _wants(request.form.get("story"))
+
     limited = limiter.check(client_id())
     if limited == "daily_limit":
         return jsonify({"error": "Today's free descriptions are used up. Please try again tomorrow."}), 429
@@ -53,21 +66,25 @@ def process_image():
 
     try:
         s = services()
-        caption_text = s["caption"].generate_caption(image_bytes)
-        context_result = s["context"].generate_context(image_bytes)
+        caption_text = s["caption"].generate_caption(image_bytes, meta)
+        context_result = s["context"].generate_context(image_bytes, meta)
         enhanced = s["enhanced"].generate_enhanced_context(context_result)
-        sentiment_result = s["sentiment"].analyze_sentiment(enhanced)
+        sentiment_result = parse_sentiment(s["sentiment"].analyze_sentiment(enhanced))
+        story_text = s["story"].generate_story(image_bytes, meta) if want_story else None
     except ValueError:
         return jsonify({"error": "That file could not be read as an image."}), 400
     except Exception:  # noqa: BLE001 - details go to the server log, not the client
         log.exception("Image processing failed")
         return jsonify({"error": "The description service is unavailable. Please try again."}), 502
 
-    return jsonify(
-        {
-            "caption": caption_text,
-            "original_context": context_result,
-            "enhanced_context": enhanced,
-            "sentiment_analysis": sentiment_result,
-        }
-    )
+    body = {
+        "caption": caption_text,
+        "original_context": context_result,
+        "enhanced_context": enhanced,
+        # Parsed on the server: {dominant_emotion, sentiment_score, emotional_elements} or null.
+        "sentiment_analysis": sentiment_result,
+        "metadata": meta.as_dict(),
+    }
+    if want_story:
+        body["story"] = story_text
+    return jsonify(body)

@@ -13,11 +13,14 @@ from app.core.security import RateLimiter
 class Fake:
     def __init__(self, fail: bool = False):
         self.fail = fail
+        self.calls: list = []
 
-    def generate_caption(self, _b):
+    def generate_caption(self, _b, meta=None):
+        self.calls.append(("caption", meta))
         return "A dog runs on a beach."
 
-    def generate_context(self, _b):
+    def generate_context(self, _b, meta=None):
+        self.calls.append(("context", meta))
         if self.fail:
             raise RuntimeError("provider said: secret-token-123 is invalid")
         return "A dog running along the shore."
@@ -26,21 +29,29 @@ class Fake:
         return "A cheerful dog sprints along the wet sand."
 
     def analyze_sentiment(self, _d):
-        return '{"dominant_emotion": "joy", "sentiment_score": 0.8, "emotional_elements": ["play"]}'
+        # Models often wrap JSON in prose; the API must still read it.
+        return 'Here is the JSON:\n```json\n{"dominant_emotion": "joy", "sentiment_score": 0.8, "emotional_elements": ["play"]}\n```'
+
+    def generate_story(self, _b, meta=None):
+        self.calls.append(("story", meta))
+        return "Once, on a bright morning, a dog raced the waves."
 
 
 @pytest.fixture
 def client(monkeypatch):
     def install(fail: bool = False):
         fake = Fake(fail)
-        monkeypatch.setattr(routes, "services", lambda: {"caption": fake, "context": fake, "enhanced": fake, "sentiment": fake})
+        monkeypatch.setattr(
+            routes, "services", lambda: {"caption": fake, "context": fake, "enhanced": fake, "sentiment": fake, "story": fake}
+        )
+        c.fake = fake
 
-    install()
     monkeypatch.setattr(routes, "limiter", RateLimiter(per_hour=100, per_day_total=1000))
     app = create_app()
     app.config["TESTING"] = True
     c = app.test_client()
     c.install = install
+    install()
     return c
 
 
@@ -50,8 +61,12 @@ def png() -> bytes:
     return buf.getvalue()
 
 
-def upload(client, data: bytes, name="photo.png", mimetype="image/png"):
-    return client.post("/api/process-image", data={"image": (io.BytesIO(data), name, mimetype)}, content_type="multipart/form-data")
+def upload(client, data: bytes, name="photo.png", mimetype="image/png", **fields):
+    return client.post(
+        "/api/process-image",
+        data={"image": (io.BytesIO(data), name, mimetype), **fields},
+        content_type="multipart/form-data",
+    )
 
 
 def test_health(client):
@@ -76,8 +91,33 @@ def test_rejects_large_uploads(client):
 
 def test_returns_all_four_stages(client):
     body = upload(client, png()).get_json()
-    assert set(body) == {"caption", "original_context", "enhanced_context", "sentiment_analysis"}
+    assert set(body) == {"caption", "original_context", "enhanced_context", "sentiment_analysis", "metadata"}
     assert body["caption"] == "A dog runs on a beach."
+
+
+def test_sentiment_is_parsed_even_when_wrapped_in_prose(client):
+    body = upload(client, png()).get_json()
+    assert body["sentiment_analysis"] == {"dominant_emotion": "joy", "sentiment_score": 0.8, "emotional_elements": ["play"]}
+
+
+def test_metadata_reaches_caption_and_context(client):
+    body = upload(client, png(), location="Tokyo, Japan", objects="vendor stalls, people").get_json()
+    assert body["metadata"] == {"location": "Tokyo, Japan", "objects": "vendor stalls, people", "hints": ""}
+    metas = {stage: meta for stage, meta in client.fake.calls}
+    assert metas["caption"].location == "Tokyo, Japan"
+    assert metas["context"].objects == "vendor stalls, people"
+
+
+def test_story_only_when_asked(client):
+    assert "story" not in upload(client, png()).get_json()
+    body = upload(client, png(), story="1").get_json()
+    assert body["story"].startswith("Once")
+
+
+def test_metadata_that_is_too_long_is_rejected(client):
+    res = upload(client, png(), hints="x" * 301)
+    assert res.status_code == 400
+    assert "300 characters" in res.get_json()["error"]
 
 
 def test_provider_errors_are_not_leaked(client):
