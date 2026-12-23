@@ -90,6 +90,9 @@ cp .env.example .env.local
 npm run dev                                     # http://localhost:3000
 ```
 
+To try the page without a token, run `python local_demo.py` in place of `python run.py`.
+Every reply is then fixed practice text that says so, and no model is called.
+
 ## The page
 
 The page follows the paper's steps: choose an image, add what you know, then read the
