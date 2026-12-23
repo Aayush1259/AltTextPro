@@ -11,7 +11,7 @@ const apiOrigin = (() => {
 
 const csp = [
   "default-src 'self'",
-  // Next.js injects small inline scripts and styled-components inline styles.
+  // Next.js injects small inline scripts and styles.
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
@@ -26,9 +26,6 @@ const csp = [
 module.exports = {
   reactStrictMode: true,
   poweredByHeader: false,
-  compiler: {
-    styledComponents: true,
-  },
   async headers() {
     return [
       {

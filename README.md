@@ -90,6 +90,13 @@ cp .env.example .env.local
 npm run dev                                     # http://localhost:3000
 ```
 
+## The page
+
+The page follows the paper's steps: choose an image, add what you know, then read the
+caption, context, full description and mood. The caption can be edited before copying.
+A short list of questions asks the user to compare the draft with the image first,
+because a fluent description can still be wrong.
+
 ## Security
 
 - Text fields (location, objects, hints) are stripped of control characters, length-limited

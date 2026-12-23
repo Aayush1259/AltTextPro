@@ -1,21 +1,222 @@
+:root {
+    --ink: #1d2b2a;
+    --muted: #536462;
+    --line: #cbd8d5;
+    --page: #f5f8f7;
+    --accent: #00695c;
+}
+* {
+    box-sizing: border-box;
+}
 body {
-    font-family: Arial, sans-serif;
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 1.0625rem/1.6 system-ui, 'Segoe UI', sans-serif;
+}
+a {
+    color: var(--accent);
+}
+.top,
+main,
+footer {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 1rem 1.25rem;
+}
+.top {
+    display: flex;
+    justify-content: space-between;
+}
+h1 {
+    max-width: 20ch;
+    margin: 1.5rem 0 0.75rem;
+    font-size: clamp(1.9rem, 5vw, 2.9rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+}
+h2 {
+    margin: 0 0 1rem;
+    font-size: 1.3rem;
+}
+h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.08rem;
+}
+.lead {
+    max-width: 60ch;
+    margin: 0 0 2rem;
+    font-size: 1.15rem;
+}
+fieldset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    min-width: 0;
     margin: 0;
     padding: 0;
+    border: 0;
 }
-
-h1 {
-    color: #333;
+.card {
+    min-width: 0;
+    margin-bottom: 1.25rem;
+    padding: 1.5rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
 }
-
-.container {
-    max-width: 600px;
-    margin: auto;
-    padding: 20px;
+.card p {
+    max-width: 70ch;
+    margin: 0 0 0.75rem;
 }
-
-.response {
-    margin-top: 20px;
-    padding: 10px;
-    border: 1px solid #ccc;
+.hint,
+.optional {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 400;
+}
+.picker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 19rem;
+    padding: 1.25rem;
+    border: 2px dashed #7d9692;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+}
+.picker:hover,
+.picker.over {
+    border-color: var(--accent);
+    background: #eaf4f2;
+}
+.picker input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+.picker img {
+    max-width: 100%;
+    max-height: 17rem;
+    border-radius: 6px;
+}
+.picker-text {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.field {
+    display: grid;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+}
+.field label {
+    font-weight: 600;
+}
+input[type='text'],
+textarea {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #7d9692;
+    border-radius: 8px;
+    color: inherit;
+    font: inherit;
+}
+.check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    margin: 0 0 1.25rem;
+}
+.check input {
+    width: 1.2rem;
+    height: 1.2rem;
+    accent-color: var(--accent);
+}
+button {
+    padding: 0.6rem 1.1rem;
+    background: #fff;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+button.primary {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+}
+button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+:focus-visible,
+.picker:focus-within {
+    outline: 3px solid #0b57d0;
+    outline-offset: 2px;
+}
+#results {
+    margin-top: 1.5rem;
+}
+#results:focus {
+    outline: none;
+}
+.error,
+.working,
+.check-first {
+    padding: 0.9rem 1.1rem;
+    border-radius: 10px;
+}
+.error {
+    background: #fdecea;
+    color: #8c1d18;
+}
+.working {
+    background: #e3f1ee;
+}
+.check-first {
+    margin-bottom: 1.25rem;
+    background: #fff4d6;
+}
+.check-first p,
+.check-first ul {
+    margin: 0;
+}
+.draft {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 1.5rem;
+}
+.draft img {
+    max-width: 100%;
+    max-height: 18rem;
+    border-radius: 6px;
+}
+dl {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+}
+dt {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+dd {
+    margin: 0;
+    font-weight: 600;
+}
+footer {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+@media (max-width: 46rem) {
+    fieldset,
+    .draft {
+        grid-template-columns: 1fr;
+    }
 }
