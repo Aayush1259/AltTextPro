@@ -1,4 +1,5 @@
 import logging
+import threading
 
 from flask import Blueprint, jsonify, request
 
@@ -14,15 +15,20 @@ bp = Blueprint("api", __name__, url_prefix="/api")
 # The stages of the paper pipeline. Created lazily so the app can start
 # (and be tested) without network access or API keys.
 _services: dict = {}
+_starting = threading.Lock()
 
 
 def services() -> dict:
-    if not _services:
-        _services["caption"] = caption.Caption(Config.HF_TOKEN)
-        _services["context"] = context.Context(Config.HF_TOKEN)
-        _services["enhanced"] = enhanced_context.Enhanced_context(Config.HF_TOKEN)
-        _services["sentiment"] = sentiment.Sentiment(Config.HF_TOKEN)
-        _services["story"] = story.Story(Config.HF_TOKEN)
+    # The first visitors may arrive together: one of them loads all five, the others wait.
+    with _starting:
+        if not _services:
+            _services.update(
+                caption=caption.Caption(Config.HF_TOKEN),
+                context=context.Context(Config.HF_TOKEN),
+                enhanced=enhanced_context.Enhanced_context(Config.HF_TOKEN),
+                sentiment=sentiment.Sentiment(Config.HF_TOKEN),
+                story=story.Story(Config.HF_TOKEN),
+            )
     return _services
 
 
