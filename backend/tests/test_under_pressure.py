@@ -1,11 +1,15 @@
 """What happens when many people arrive at once, or the model misbehaves. No real model is called."""
 
+import base64
 import io
 import threading
 import time
 
+from PIL import Image
+
 from app.api import routes
 from app.core.security import RateLimiter
+from app.services import vision
 from tests.test_api import Fake, client, png  # noqa: F401
 
 
@@ -45,3 +49,13 @@ def test_an_empty_model_reply_does_not_blame_the_image(client):  # noqa: F811
     reply = client.post("/api/process-image", data={"image": (io.BytesIO(png()), "a.png", "image/png")})
     assert reply.status_code == 502
     assert "image" not in reply.get_json()["error"]
+
+
+def test_a_photo_taken_sideways_is_turned_the_right_way():
+    photo, out = Image.new("RGB", (40, 20), "white"), io.BytesIO()
+    exif = photo.getexif()
+    exif[0x0112] = 6  # the camera was turned a quarter
+    photo.save(out, format="JPEG", exif=exif)
+    sent = Image.open(io.BytesIO(base64.b64decode(vision.encode_image(out.getvalue(), 1024, 85))))
+    assert sent.size == (20, 40)
+    assert not sent.getexif()  # place and camera details are not passed on

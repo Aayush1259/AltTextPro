@@ -4,7 +4,7 @@ import base64
 from io import BytesIO
 
 from huggingface_hub import InferenceClient
-from PIL import Image
+from PIL import Image, ImageOps
 
 MODEL = "meta-llama/Llama-3.2-11B-Vision-Instruct"
 
@@ -12,7 +12,8 @@ MODEL = "meta-llama/Llama-3.2-11B-Vision-Instruct"
 def encode_image(image_bytes: bytes, max_size: int, quality: int) -> str:
     """Shrink the image to fit max_size and return it as base64 JPEG."""
     try:
-        image = Image.open(BytesIO(image_bytes)).convert("RGB")
+        # Phones save the picture sideways with a note to turn it, and the model does not read the note.
+        image = ImageOps.exif_transpose(Image.open(BytesIO(image_bytes))).convert("RGB")
         image.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
         buffer = BytesIO()
         image.save(buffer, format="JPEG", quality=quality)
