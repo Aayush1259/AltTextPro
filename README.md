@@ -124,8 +124,18 @@ pytest
 
 The tests replace the model calls with fakes, so they need no keys or network.
 
+`python stress.py` starts a private copy of the API with a stand-in model and sends many requests at
+once. On one laptop, with 40 people sending a 12 megapixel photo at the same moment and a daily limit
+of 25, exactly 25 were answered and 100 model calls were made (4 each), never more than 8 at a time.
+Eight kinds of bad files were refused before any paid call. This says nothing about a live site or
+about the quality of the descriptions.
+
 ## Status and limits
 
+- The limits are kept in memory, so they reset when the API restarts and work for one copy of it. Two
+  copies would need a shared store such as Redis.
+- Text hidden in a photo could try to steer the model. The prompt tells it to ignore instructions in the
+  typed facts, but this has not been tested with the real model.
 - Four model calls (five with a story) run one after another, so a result takes several
   seconds.
 - Descriptions are 150 to 200 words, longer than alt text should be. v1.0 adds a short

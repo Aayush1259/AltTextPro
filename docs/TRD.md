@@ -1,8 +1,25 @@
 # AltTextPro: technical requirements
 
-Status: draft for v1.0 · Owner: Aayush Modi · Last updated: 2026-11-28 · Rules: `docs/STANDARDS.md`
+Status: draft for v1.0 · Owner: Aayush Modi · Last updated: 2026-12-26 · Rules: `docs/STANDARDS.md`
 
-## 1. Current state (as of the January 2025 code)
+## 0. What runs today (December 2026)
+
+Flask on the Waitress server, a Next.js page, and Llama 3.2 11B Vision-Instruct through Hugging Face.
+Sections 2 onward describe the planned v1.0, which is not built.
+
+| Found by testing | Effect | Fix |
+| --- | --- | --- |
+| The five model steps were loaded without a lock | Some of the first visitors got an error | One visitor loads them, the others wait |
+| An empty model reply was reported as a bad image | The user was told to change a good photo | It now says that the service is unavailable |
+| The note in phone photos that says which way is up was ignored | The model saw sideways pictures | The photo is turned first, and its place data is dropped |
+| Model calls had no time limit | One stuck call held its place for ever | 60 seconds each |
+| The development server was the only way to start | Not meant for the internet | Waitress, 8 images at a time, the others in line |
+| The limiter forgot everyone at once after 10,000 visitors | Limits could be reset. The daily limit of 200 already prevented this | It forgets only visitors whose hour is over |
+
+Decisions: limits stay in memory because one copy of the API runs. A second copy needs a shared store
+such as Redis. No webhooks, because no outside service has to call the app.
+
+## 1. The January 2025 code
 
 ```mermaid
 flowchart LR

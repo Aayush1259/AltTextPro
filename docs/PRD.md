@@ -1,6 +1,6 @@
 # AltTextPro: product requirements
 
-Status: draft for v1.0 · Owner: Aayush Modi · Last updated: 2026-11-28
+Status: draft for v1.0 · Owner: Aayush Modi · Last updated: 2026-12-26
 
 ## One line
 
@@ -16,9 +16,10 @@ DOI 10.32628/CSEIT25111238). The paper pairs an image with an instruction and
 contextual metadata (location, object labels, user hints) and asks Llama 3.2 11B
 Vision-Instruct for context-rich descriptions, a sentiment reading and a story.
 
-Today the code is a research prototype. It runs only on localhost, chains four model
-calls and returns 150 to 200 words, which is too long for alt text. It ignores the
-contextual metadata the paper describes, and it is not deployed.
+Today the code is a research prototype. It chains four model calls and returns 150 to
+200 words, which is too long for alt text. Since November 2026 it uses the contextual
+metadata the paper describes. It is not deployed, and the quality of its descriptions
+has not been measured.
 
 ## Problem
 
