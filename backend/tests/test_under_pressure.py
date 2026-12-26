@@ -1,11 +1,12 @@
 """What happens when many people arrive at once, or the model misbehaves. No real model is called."""
 
+import io
 import threading
 import time
 
 from app.api import routes
 from app.core.security import RateLimiter
-from tests.test_api import Fake  # noqa: F401
+from tests.test_api import Fake, client, png  # noqa: F401
 
 
 def test_first_visitors_at_the_same_moment_all_get_an_answer(monkeypatch):
@@ -36,3 +37,11 @@ def test_many_clients_do_not_reset_somebody_elses_limit():
     for i in range(10_001):
         limiter.check(f"visitor {i}")
     assert limiter.check("greedy") == "rate_limited"
+
+
+def test_an_empty_model_reply_does_not_blame_the_image(client):  # noqa: F811
+    client.fake.generate_context = lambda _b, meta=None: ""
+    client.fake.generate_enhanced_context = routes.enhanced_context.Enhanced_context("no-key").generate_enhanced_context
+    reply = client.post("/api/process-image", data={"image": (io.BytesIO(png()), "a.png", "image/png")})
+    assert reply.status_code == 502
+    assert "image" not in reply.get_json()["error"]

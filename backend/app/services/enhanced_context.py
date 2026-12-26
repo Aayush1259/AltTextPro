@@ -6,14 +6,14 @@ class Enhanced_context:
 
     def generate_enhanced_context(self, context: str) -> str:
         if not context:
-            raise ValueError("No context provided for generating enhanced context.")
+            raise RuntimeError("The model returned no context to work from.")
 
         try:
             messages = [
                 {
                     "role": "system",
                     "content": [
-                        {"type": "text", "text": "Generate the enhanced context from context, with high vocab and don't include headings in jsust 175 to 200 words."},
+                        {"type": "text", "text": "Rewrite the scene summary below as one richer description of 175 to 200 words, without headings. Add nothing that the summary does not say."},
                         {"type": "text", "text": context}
                     ],
                 }
