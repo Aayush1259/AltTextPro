@@ -35,3 +35,5 @@ class Config:
     DEBUG = _flag("FLASK_DEBUG")
     HOST = os.getenv("HOST", "127.0.0.1")
     PORT = int(os.getenv("PORT", "8000"))
+    # How many images are worked on at once. The others wait in line.
+    THREADS = int(os.getenv("THREADS", "8"))
