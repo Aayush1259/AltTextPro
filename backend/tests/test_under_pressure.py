@@ -4,6 +4,7 @@ import threading
 import time
 
 from app.api import routes
+from app.core.security import RateLimiter
 from tests.test_api import Fake  # noqa: F401
 
 
@@ -27,3 +28,11 @@ def test_first_visitors_at_the_same_moment_all_get_an_answer(monkeypatch):
     [v.start() for v in visitors]
     [v.join() for v in visitors]
     assert found == [5] * 10
+
+
+def test_many_clients_do_not_reset_somebody_elses_limit():
+    limiter = RateLimiter(per_hour=2, per_day_total=1_000_000)
+    assert [limiter.check("greedy") for _ in range(3)] == [None, None, "rate_limited"]
+    for i in range(10_001):
+        limiter.check(f"visitor {i}")
+    assert limiter.check("greedy") == "rate_limited"

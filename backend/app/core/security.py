@@ -47,8 +47,8 @@ class RateLimiter:
             recent.append(now)
             self._hits[client] = recent
             self._day_count += 1
-            if len(self._hits) > 10_000:  # keep memory bounded
-                self._hits.clear()
+            if len(self._hits) > 10_000:  # forget only visitors whose hour is over
+                self._hits = {who: times for who, times in self._hits.items() if times[-1] > now - 3600}
             return None
 
 
