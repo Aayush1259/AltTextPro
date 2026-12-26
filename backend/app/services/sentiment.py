@@ -6,6 +6,8 @@ provider means one key and one bill. The prompt is unchanged.
 
 from huggingface_hub import InferenceClient
 
+from app.services.vision import TIMEOUT
+
 PROMPT = (
     "Analyze the emotional content and sentiment of this image description. Return a JSON with: "
     "dominant_emotion, sentiment_score (-1 to 1), and emotional_elements list."
@@ -14,7 +16,7 @@ PROMPT = (
 
 class Sentiment:
     def __init__(self, api_key: str, model: str = "meta-llama/Llama-3.2-11B-Vision-Instruct"):
-        self.client = InferenceClient(api_key=api_key)
+        self.client = InferenceClient(api_key=api_key, timeout=TIMEOUT)
         self.model = model
 
     def analyze_sentiment(self, description: str) -> str:

@@ -1,8 +1,10 @@
 from huggingface_hub import InferenceClient
 
+from app.services.vision import TIMEOUT
+
 class Enhanced_context:
     def __init__(self, api_key: str):
-        self.client = InferenceClient(api_key=api_key)
+        self.client = InferenceClient(api_key=api_key, timeout=TIMEOUT)
 
     def generate_enhanced_context(self, context: str) -> str:
         if not context:

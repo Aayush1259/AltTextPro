@@ -7,6 +7,7 @@ from huggingface_hub import InferenceClient
 from PIL import Image, ImageOps
 
 MODEL = "meta-llama/Llama-3.2-11B-Vision-Instruct"
+TIMEOUT = 60  # seconds. Without this, one stuck model call would hold its place for ever
 
 
 def encode_image(image_bytes: bytes, max_size: int, quality: int) -> str:
