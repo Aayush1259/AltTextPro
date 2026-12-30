@@ -1,0 +1,38 @@
+/* Colours: blue is what you can press, yellow is what you told the AI, red is a mistake */
+:root{--ink:#16182b;--soft:#565a72;--line:#dadce8;--main:#3538cd;--tint:#eef0ff;--told:#ffe9a8;--bad:#b3261e;--good:#17663a;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}a{color:var(--main)}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
+header,main>section,footer{max-width:1200px;margin:auto;padding-inline:max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px;padding-block:12px}
+header a,footer a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+h1{font-size:clamp(32px,4.6vw,56px);line-height:1.08;letter-spacing:-.03em;max-width:19ch;text-wrap:balance}
+h2{font-size:clamp(24px,2.4vw,31px);line-height:1.2;letter-spacing:-.02em}h3{font-size:18px;line-height:1.35}
+.lead{margin:16px 0 0;max-width:62ch;color:var(--soft);font-size:19px}.small{color:var(--soft);font-size:15px;max-width:72ch}
+
+/* The tour: the picture stays in view while the steps scroll */
+#tour{display:grid;grid-template-columns:5fr 6fr;gap:clamp(24px,5vw,64px);padding-block:36px 64px;align-items:start}
+figure{margin:0;position:sticky;top:20px}figure svg{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--line)}
+figcaption{margin-top:12px;color:var(--soft);font-size:15px}
+.steps>li{padding:0 0 40px}.steps>li+li{padding-top:36px;border-top:1px solid var(--line)}.steps>li:last-child{padding-bottom:0}
+.steps h2{margin-bottom:8px}.steps h2+p{color:var(--soft);margin-bottom:18px;max-width:58ch}
+#purposes,#draft{display:grid;gap:10px}
+#purposes button,#draft button{text-align:left;min-height:48px;padding:11px 16px;border:1px solid #80859f;border-radius:12px;background:#fff}
+#purposes button{font-weight:600}#purposes [aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,textarea{width:100%;padding:11px 14px;border:1px solid #80859f;border-radius:10px;background:#fff}textarea{min-height:92px;resize:vertical}
+#prompt{margin-top:20px;padding:18px 20px;border-radius:16px;background:var(--tint);overflow-wrap:anywhere}#prompt h3{margin-bottom:8px}#prompt p+p{margin-top:12px}.told{padding:8px 12px;border-radius:8px;background:var(--told)}
+#draft .fine{border-color:var(--good);background:#eaf6ee}#draft .found{border:2px solid var(--bad);background:#fdefee;font-weight:600}
+#verdict{min-height:3.2em;margin-top:14px}
+#hear{min-height:48px;margin:14px 0 10px;padding:10px 22px;border:0;border-radius:12px;background:var(--main);color:#fff;font-weight:600}
+.long{color:var(--bad)}
+
+/* Below the tour: a heading on the left, the details on the right */
+.part{display:grid;grid-template-columns:minmax(200px,270px) minmax(0,1fr);gap:20px clamp(24px,5vw,72px);padding-block:52px;border-top:1px solid var(--line)}
+.part p{max-width:70ch}.part li p,.note{color:var(--soft)}.note{margin-top:22px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:28px 44px}.pairs h3{margin-bottom:5px}
+.rows li{display:grid;grid-template-columns:5fr 7fr;gap:6px 28px;padding:15px 0;border-top:1px solid var(--line)}.rows li:first-child{border-top:0;padding-top:0}.part .term{color:var(--main);font-size:15px}
+.dots{list-style:disc;padding-left:20px}.dots li{padding:5px 0;max-width:70ch}
+footer{display:flex;flex-wrap:wrap;gap:4px 28px;padding-block:28px 48px;border-top:1px solid var(--line)}
+@media(max-width:800px){#tour,.part{grid-template-columns:1fr}figure{position:static}.part{padding-block:38px}.pairs{grid-template-columns:1fr;gap:20px}.rows li{grid-template-columns:1fr}}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AltTextPro tour</title>
+<meta name="description" content="Describe one picture for three different readers, catch a mistake in the draft, and hear the result.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><strong>AltTextPro</strong><a href="https://github.com/Aayush1259/AltTextPro">See the code</a></header>
+<main>
+  <section>
+    <h1>One picture, three descriptions</h1>
+    <p class="lead">People who are blind hear a picture through its alt text. The best text depends on why the picture is there. Try it in four short steps.</p>
+  </section>
+  <section id="tour">
+    <figure>
+      <svg viewBox="0 0 480 400" role="img" aria-label="Drawing of a café. Three steps lead up to an open door. A ramp is on the left of the steps. A brown dog waits on the right, under a red striped awning.">
+        <path fill="#dcebf7" d="M0 0h480v330H0z"/><path fill="#c9ccd6" d="M0 330h480v70H0z"/>
+        <path fill="#f3e3c8" d="M90 50h320v280H90z"/><path fill="#7a4b2a" d="M90 38h320v16H90z"/>
+        <text x="250" y="84" text-anchor="middle" font-family="Georgia,serif" font-size="25" font-weight="700" fill="#4a2b16">CAFÉ</text>
+        <path fill="#fff" d="M100 98h300l12 38H88z"/><path fill="#c8372d" d="M100 98h38l-6 38H88zM176 98h37l-1 38h-41zM250 98h38l4 38h-41zM325 98h38l9 38h-41z"/>
+        <path fill="#4a2b16" d="M196 152h88v130h-88z"/><path fill="#ffd98a" d="M204 160h72v122h-72z"/><path fill="#8a5a34" d="M276 160l30 10v124l-30-12z"/><circle cx="299" cy="232" r="3" fill="#ffd98a"/>
+        <path fill="#a9d3ea" stroke="#4a2b16" stroke-width="5" d="M322 160h66v66h-66zM108 160h66v66h-66z"/>
+        <path fill="#e2e4ea" stroke="#9196a8" d="M186 282h110v16H186zM186 298h118v16H186zM186 314h126v16H186z"/>
+        <path fill="#b9bdca" stroke="#9196a8" d="M186 282v48H30z"/><path fill="none" stroke="#3b3f55" stroke-width="5" stroke-linecap="round" d="M40 290L184 244M42 290v36M112 268v38M182 246v36"/>
+        <g fill="#8b5a2b"><ellipse cx="366" cy="312" rx="24" ry="30"/><circle cx="352" cy="276" r="17"/><path d="M337 283c-13-2-15 9-4 11l10 1zM361 262c12-3 16 13 9 23l-9-7zM386 330c18 2 20-14 14-20 0 8-7 11-14 11z"/><path d="M346 332h12v10h-12zM366 334h12v8h-12z"/></g><circle cx="347" cy="273" r="2.500" fill="#16182b"/><circle cx="331" cy="286" r="3" fill="#16182b"/>
+      </svg>
+      <figcaption>A drawing made for this tour. In the app you choose your own photo.</figcaption>
+    </figure>
+    <ol class="steps">
+      <li><h2>1. Why is the picture there?</h2><p>Choose where it will be used.</p>
+        <div id="purposes"><button type="button" data-purpose="guide">A travel guide for wheelchair users</button><button type="button" data-purpose="menu">The café’s own menu page</button><button type="button" data-purpose="dogs">A story about cafés that welcome dogs</button></div></li>
+      <li><h2>2. Tell the AI what you know</h2><p>Change the facts. The box below is exactly what the app would send with the photo to get a caption.</p>
+        <label for="location">Where is it?</label><input id="location" maxlength="100" value="Café entrance in Seattle">
+        <label for="objects">What is in it?</label><input id="objects" maxlength="200" value="three steps, a ramp, an open door, a dog">
+        <label for="hints">Why is it there?</label><input id="hints" maxlength="300">
+        <div id="prompt" role="region" aria-label="What the AI is told"></div></li>
+      <li><h2>3. Find the mistake</h2><p>An AI draft can sound sure and still be wrong. One sentence in this practice draft does not match the picture. Press it.</p>
+        <div id="draft"><button type="button">A café has a red striped awning and an open door.</button><button type="button">Three steps lead up to the door.</button><button type="button" data-wrong>The ramp is on the right side of the steps.</button><button type="button">A brown dog waits outside.</button></div>
+        <p id="verdict" aria-live="polite"></p></li>
+      <li><h2>4. Hear the result</h2><p id="why" aria-live="polite"></p>
+        <label for="alt">Alt text</label><textarea id="alt"></textarea><p id="count" class="small"></p>
+        <button type="button" id="hear">Read it aloud</button><p id="spoken" class="small" aria-live="polite"></p>
+        <p class="small">Go back to step 1 and choose another use. The picture stays the same, but the text changes.</p></li>
+    </ol>
+  </section>
+  <section class="part" aria-labelledby="live">
+    <h2 id="live">What is live today</h2>
+    <div>
+      <ul class="rows">
+        <li><h3>This tour</h3><p>Works here, for free. It does not call an AI. The draft and the alt texts were written by hand.</p></li>
+        <li><h3>The full app</h3><p>Runs on your own computer. It needs a Hugging Face key, and each photo costs a little. <a href="https://github.com/Aayush1259/AltTextPro#run-it-locally">How to run it</a></p></li>
+        <li><h3>The full app without a key</h3><p>Every page works, with practice text in place of the AI’s answers.</p></li>
+        <li><h3>The full app online</h3><p>Not yet. It needs a server and a budget for the AI calls.</p></li>
+      </ul>
+    </div>
+  </section>
+  <section class="part" aria-labelledby="who">
+    <h2 id="who">Who it is for</h2>
+    <ul class="pairs">
+      <li><h3>People who write for the web</h3><p>Get a first draft of a description, then correct it.</p></li>
+      <li><h3>People who use screen readers</h3><p>They get a description that fits the page, not only a list of objects.</p></li>
+    </ul>
+  </section>
+  <section class="part" aria-labelledby="how">
+    <h2 id="how">How the app works</h2>
+    <div>
+      <ul class="rows">
+        <li><div><h3>You add a photo and what you know</h3><p class="term">Contextual metadata</p></div><p>Place, objects and reason. The AI is told to treat them as facts and to ignore any orders hidden in them.</p></li>
+        <li><div><h3>One AI model looks at the photo</h3><p class="term">Llama 3.2 11B Vision-Instruct</p></div><p>It writes a caption, then a longer scene description. It is told never to name people.</p></li>
+        <li><div><h3>It adds a fuller text and a mood</h3><p class="term">Text pass, sentiment</p></div><p>Both are made from the description, not from the photo itself.</p></li>
+        <li><div><h3>You check before you copy</h3><p class="term">Human review</p></div><p>The page asks you to compare the draft with the photo first, and you can edit the caption.</p></li>
+      </ul>
+      <p class="note">Python, Flask, React and the Hugging Face API. The method comes from a <a href="https://doi.org/10.32628/CSEIT25111238">published paper</a> by V. Patel, A. Modi, H. Mistry, A. Mishra, R. Upadhyay and A. Shah.</p>
+    </div>
+  </section>
+  <section class="part" aria-labelledby="tests">
+    <h2 id="tests">What the tests showed</h2>
+    <div>
+      <ul class="dots">
+        <li>40 people sent a large photo at the same moment, with a limit of 25 a day. Exactly 25 were answered.</li>
+        <li>Eight kinds of bad files were refused before any paid AI call.</li>
+      </ul>
+      <p class="note">These ran on one laptop with a stand-in for the AI model. They say nothing about how good the descriptions are.</p>
+    </div>
+  </section>
+  <section class="part" aria-labelledby="limits">
+    <h2 id="limits">What it can’t do yet</h2>
+    <ul class="dots">
+      <li>The quality of its descriptions has not been measured.</li>
+      <li>Its long texts are longer than alt text should be. A short version is planned.</li>
+      <li>It can be wrong, so a person always has to check.</li>
+    </ul>
+  </section>
+</main>
+<footer><a href="https://github.com/Aayush1259/AltTextPro">Code</a><a href="https://doi.org/10.32628/CSEIT25111238">Paper</a><a href="https://github.com/Aayush1259/AltTextPro/blob/main/docs/TRD.md">Design document</a></footer>
+<noscript><p>The tour needs JavaScript.</p></noscript>
+<script type="module" src="tour.js"></script>
+</body>
+</html>
