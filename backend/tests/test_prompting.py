@@ -1,5 +1,7 @@
 """The paper's structured multimodal prompting, and reading the sentiment reply."""
 
+from pathlib import Path
+
 import pytest
 
 from app.core.prompting import Metadata, MetadataError, caption_prompt, context_prompt, parse_sentiment, story_prompt
@@ -42,3 +44,10 @@ def test_metadata_is_cleaned_and_limited():
 )
 def test_parse_sentiment(reply, expected):
     assert parse_sentiment(reply) == expected
+
+
+def test_the_tour_page_shows_the_same_prompt():
+    tour = (Path(__file__).parents[2] / "docs" / "prompt.js").read_text(encoding="utf-8")
+    task, rule_and_facts = caption_prompt(Metadata(location="x")).split("\n\n")
+    assert f'"{task}"' in tour
+    assert f'"{rule_and_facts.splitlines()[0]}"' in tour
