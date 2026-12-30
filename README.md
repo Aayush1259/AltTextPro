@@ -5,8 +5,11 @@ one image into a short caption, a scene context, a richer description and a mood
 reading, using Llama 3.2 11B Vision-Instruct.
 
 This is the code behind a peer-reviewed paper. It is being rebuilt into a live,
-accessible web tool (see [the plan](docs/PLAN.md)). A live demo link will appear here
-when v1.0 ships.
+accessible web tool (see [the plan](docs/PLAN.md)).
+
+**[Try the first step](https://aayushmodi18.netlify.app/demos/)** on my website: type what you know about a photo and
+see exactly what the AI would be told. It does not call the AI. The full tool is not online yet, but you can
+[run it on your computer](#run-it-locally), also without a key.
 
 ## The paper
 
@@ -142,6 +145,22 @@ about the quality of the descriptions.
   alt text draft (aim: 125 characters or fewer) with the long description optional.
 - Description quality has not been measured yet (see the table above).
 - Output is AI-generated and can be wrong. Check it before publishing.
+
+## Words used here
+
+| Word | What it means |
+| --- | --- |
+| Alt text | A short description of an image that a screen reader says aloud |
+| Screen reader | A program that reads the screen aloud for people who are blind or have low vision |
+| Llama 3.2 11B Vision-Instruct | An open AI model from Meta that can look at an image and answer in text. 11B means about 11 billion settings |
+| Prompt | The instruction sent to the AI |
+| Structured multimodal prompting | Sending the image, an instruction and known facts together, always in the same order |
+| Contextual metadata | Facts about the photo that a person types in, such as the place |
+| Zero-shot | Using a model as it is, with no extra training or examples |
+| Fine-tuning | Training a finished model a little more on your own data |
+| BLEU | A score from 0 to 1 for how closely a text matches one written by a person |
+| Rate limit | The most requests one person may send in an hour or a day |
+| CORS, HSTS, Content Security Policy | Browser safety rules: which sites may call the server, always use https, and which files a page may load |
 
 What is planned and why: [PRD](docs/PRD.md) · [technical design](docs/TRD.md) ·
 [plan](docs/PLAN.md) · [engineering standards](docs/STANDARDS.md).
