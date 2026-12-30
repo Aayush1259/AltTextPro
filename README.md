@@ -68,7 +68,7 @@ purpose: a reader should not have to guess.
 | FastAPI, OpenCV, Pandas | No. Flask only; Pillow does the resizing |
 | Fine-tuning on domain-specific datasets | No. The model is used as published, zero-shot. No training code or data is in the repository, in any version |
 | Multilingual output, image question answering | No |
-| 88.7% / 89.7% accuracy, BLEU 0.45–0.55, comparison table | Not reproducible from this repository: it has no evaluation script, reference captions or labelled test set, and the paper does not describe the evaluation set. Treat these numbers as unverified |
+| Accuracy and BLEU scores, comparison table | Not reproducible from this repository: it has no evaluation script, reference captions or labelled test set, and the paper does not describe the evaluation set. Treat these numbers as unverified |
 
 An evaluation harness with human-written reference descriptions is the next research
 step in [the plan](docs/PLAN.md).
