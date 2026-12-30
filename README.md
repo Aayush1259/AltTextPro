@@ -7,9 +7,13 @@ reading, using Llama 3.2 11B Vision-Instruct.
 This is the code behind a peer-reviewed paper. It is being rebuilt into a live,
 accessible web tool (see [the plan](docs/PLAN.md)).
 
-**[Try the first step](https://aayushmodi18.netlify.app/demos/)** on my website: type what you know about a photo and
-see exactly what the AI would be told. It does not call the AI. The full tool is not online yet, but you can
-[run it on your computer](#run-it-locally), also without a key.
+**[Take the tour](https://aayush1259.github.io/AltTextPro/)**: describe one picture for three different readers, find the mistake
+in a draft, and hear the result read aloud.
+
+| | Is it live? |
+| --- | --- |
+| The tour | Yes. It shows the steps and does not call the AI |
+| The full app | Not online yet, because it needs a server and paid AI calls. You can [run it on your computer](#run-it-locally), also without a key |
 
 ## The paper
 
